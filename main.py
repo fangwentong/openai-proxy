@@ -25,7 +25,8 @@ proxied_hosts = PathMatchingTree(config.proxied_hosts_config)
 # Strip accept-encoding so httpx negotiates only encodings it can decode (gzip/deflate),
 # avoiding br/zstd corruption when stripping content-encoding on decoded streaming bytes.
 _REQUEST_EXTRA_STRIP = ("host", "content-length", "x-forwarded-for", "x-real-ip", "accept-encoding")
-_RESPONSE_EXTRA_STRIP = ("content-length", "content-encoding", "alt-svc")
+# Strip date/server as well so uvicorn does not emit duplicate Date/Server headers alongside upstream's.
+_RESPONSE_EXTRA_STRIP = ("content-length", "content-encoding", "alt-svc", "date", "server")
 
 
 def _build_http_client() -> httpx.AsyncClient:
