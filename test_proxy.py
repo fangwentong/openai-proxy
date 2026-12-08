@@ -73,6 +73,8 @@ async def test_sse_streaming_chunks_and_sqlite_wal_log(isolated_db: Path, monkey
                 "Connection": "keep-alive, X-Hop",
                 "X-Hop": "drop-me",
                 "X-Request-Id": "req_123",
+                "Date": "Tue, 08 Dec 2026 10:00:00 GMT",
+                "Server": "cloudflare",
             },
             stream=stream,
         )
@@ -95,6 +97,8 @@ async def test_sse_streaming_chunks_and_sqlite_wal_log(isolated_db: Path, monkey
                 assert resp.headers.get("x-request-id") == "req_123"
                 assert "content-encoding" not in resp.headers
                 assert "x-hop" not in resp.headers
+                assert "date" not in resp.headers
+                assert "server" not in resp.headers
                 async for chunk in resp.aiter_bytes():
                     received.append(chunk)
     finally:
